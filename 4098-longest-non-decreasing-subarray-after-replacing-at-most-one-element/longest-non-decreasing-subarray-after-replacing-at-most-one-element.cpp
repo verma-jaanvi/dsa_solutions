@@ -2,30 +2,27 @@ class Solution {
 public:
     int longestSubarray(vector<int>& nums) {
         int n = nums.size();
+        int l = 0;
+        int p = -1;
+        int ans = 0;
 
-        vector<int> left(n, 1), right(n, 1);
-
-        for (int i = 1; i < n; i++) {
-            if (nums[i] >= nums[i-1])
-                left[i] = left[i-1] + 1;
-        }
-
-        for (int i = n-2; i >= 0; i--) {
-            if (nums[i] <= nums[i+1])
-                right[i] = right[i+1] + 1;
-        }
-
-        int ans = min(n, *max_element(left.begin(), left.end()) + 1);
-
-        for (int i = 0; i < n; i++) {
-            int a = (i > 0 ? left[i-1] : 0);
-            int b = (i < n-1 ? right[i+1] : 0);
-
-            if (i == 0 || i == n-1 || nums[i-1] <= nums[i+1]) {
-                ans = max(ans, a + 1 + b);
+        for (int r = 0; r < n; r++) {
+            if (r > 0 && nums[r] < nums[r - 1]) {
+                if (p != -1) l = max(l, p);
+                p = r;
             }
-        }
 
+            if (p > l && r > p) {
+                bool canFix =
+                    (p - 1 == l) ||
+                    (nums[p - 2] <= nums[p]) ||
+                    (nums[p - 1] <= nums[p + 1]);
+
+                if (!canFix) l = p - 1;
+            }
+
+            ans = max(ans, r - l + 1);
+        }
         return ans;
     }
 };
